@@ -1,0 +1,120 @@
+using System;
+using System.Data;
+using System.IO;
+using System.Web;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+using LegacyHR.Web.DataAccess;
+using LegacyHR.Web.Models;
+using LegacyHR.Web.Services;
+
+namespace LegacyHR.Web.Employees
+{
+    public partial class LeaveRequestPage : Page
+    {
+        private readonly LeaveRepository _leaveRepository = new LeaveRepository();
+        private readonly DocumentService _documentService = new DocumentService();
+        private readonly EmailService _emailService = new EmailService();
+
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (!IsPostBack)
+            {
+                BindLeaveTypes();
+            }
+        }
+
+        protected void btnSubmit_Click(object sender, EventArgs e)
+        {
+            var ddlLeaveTypes = FindControlRecursive(this, "ddlLeaveTypes") as DropDownList;
+            var txtStartDate = FindControlRecursive(this, "txtStartDate") as TextBox;
+            var txtEndDate = FindControlRecursive(this, "txtEndDate") as TextBox;
+            var txtReason = FindControlRecursive(this, "txtReason") as TextBox;
+            var attachment = FindControlRecursive(this, "fileAttachment") as FileUpload;
+            var message = FindControlRecursive(this, "lblMessage") as Label;
+
+            if (ddlLeaveTypes == null || txtStartDate == null || txtEndDate == null || txtReason == null)
+            {
+                return;
+            }
+
+            byte[] rawAttachment = new byte[0];
+            if (attachment != null && attachment.HasFile)
+            {
+                using (var memoryStream = new MemoryStream())
+                {
+                    attachment.FileContent.CopyTo(memoryStream);
+                    rawAttachment = memoryStream.ToArray();
+                }
+            }
+
+            var request = new LeaveRequest
+            {
+                EmployeeId = Session["UserId"] == null ? 1 : Convert.ToInt32(Session["UserId"]),
+                LeaveTypeId = Convert.ToInt32(ddlLeaveTypes.SelectedValue),
+                StartDate = Convert.ToDateTime(txtStartDate.Text),
+                EndDate = Convert.ToDateTime(txtEndDate.Text),
+                Days = (Convert.ToDateTime(txtEndDate.Text) - Convert.ToDateTime(txtStartDate.Text)).Days + 1,
+                Status = "Pending",
+                Reason = txtReason.Text,
+                CreatedAt = DateTime.Now,
+                AttachmentData = _documentService.SerializeAttachmentData(rawAttachment)
+            };
+
+            _leaveRepository.CreateRequest(request);
+
+            try
+            {
+                _emailService.SendEmployeeNotification("manager@legacyhr.local", "New leave request", "A new leave request was created by " + Convert.ToString(Session["UserName"]));
+            }
+            catch
+            {
+                // legacy application swallows email errors after retrying
+            }
+
+            if (message != null)
+            {
+                message.Text = "Leave request submitted for " + request.Days + " day(s). Current user: " + (HttpContext.Current == null ? "unknown" : HttpContext.Current.User.Identity.Name);
+            }
+        }
+
+        private void BindLeaveTypes()
+        {
+            var ddlLeaveTypes = FindControlRecursive(this, "ddlLeaveTypes") as DropDownList;
+            if (ddlLeaveTypes == null)
+            {
+                return;
+            }
+
+            DataTable leaveTypes = _leaveRepository.GetLeaveTypes();
+            ddlLeaveTypes.DataSource = leaveTypes;
+            ddlLeaveTypes.DataTextField = "Name";
+            ddlLeaveTypes.DataValueField = "Id";
+            ddlLeaveTypes.DataBind();
+        }
+
+        private static Control FindControlRecursive(Control root, string id)
+        {
+            if (root == null)
+            {
+                return null;
+            }
+
+            if (root.ID == id)
+            {
+                return root;
+            }
+
+            foreach (Control child in root.Controls)
+            {
+                var found = FindControlRecursive(child, id);
+                if (found != null)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+    }
+}

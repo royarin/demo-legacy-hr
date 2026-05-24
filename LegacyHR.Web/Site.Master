@@ -1,0 +1,34 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="LegacyHR.Web.SiteMaster" %>
+<!DOCTYPE html>
+<html>
+<head runat="server">
+    <title>LegacyHR</title>
+    <style>
+        body { font-family: Arial; margin: 0; }
+        .nav { background: #1f4e79; color: white; padding: 12px; }
+        .nav a { color: white; margin-right: 12px; text-decoration: none; }
+        .container { padding: 20px; }
+        .field { margin-bottom: 10px; }
+        .label { display: inline-block; width: 140px; }
+        .status { color: #444; }
+        table { border-collapse: collapse; }
+        td, th { padding: 6px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div class="nav">
+            <a href="~/Default.aspx" runat="server">Dashboard</a>
+            <a href="~/Employees/List.aspx" runat="server">Employees</a>
+            <a href="~/Employees/LeaveRequest.aspx" runat="server">Leave Request</a>
+            <a href="~/Admin/Departments.aspx" runat="server">Departments</a>
+            <a href="~/Admin/Reports.aspx" runat="server">Reports</a>
+            <a href="~/Login.aspx?logout=1" runat="server">Logout</a>
+            <asp:Label ID="lblUserName" runat="server" Style="float:right; font-weight:bold;" />
+        </div>
+        <div class="container">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </div>
+    </form>
+</body>
+</html>
