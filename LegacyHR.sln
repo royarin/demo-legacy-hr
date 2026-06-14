@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LegacyHR.Web", "LegacyHR.We
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LegacyHR.WCF", "LegacyHR.WCF\LegacyHR.WCF.csproj", "{F0E10388-6F31-4270-B2E7-66537E85E7A8}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LegacyHR.Tests", "LegacyHR.Tests\LegacyHR.Tests.csproj", "{A9B16E16-4C8B-4B05-84A4-6D6A0F6D4E19}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,6 +43,18 @@ Global
 		{F0E10388-6F31-4270-B2E7-66537E85E7A8}.Release|x64.Build.0 = Release|Any CPU
 		{F0E10388-6F31-4270-B2E7-66537E85E7A8}.Release|x86.ActiveCfg = Release|Any CPU
 		{F0E10388-6F31-4270-B2E7-66537E85E7A8}.Release|x86.Build.0 = Release|Any CPU
+		{A9B16E16-4C8B-4B05-84A4-6D6A0F6D4E19}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A9B16E16-4C8B-4B05-84A4-6D6A0F6D4E19}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A9B16E16-4C8B-4B05-84A4-6D6A0F6D4E19}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A9B16E16-4C8B-4B05-84A4-6D6A0F6D4E19}.Debug|x64.Build.0 = Debug|Any CPU
+		{A9B16E16-4C8B-4B05-84A4-6D6A0F6D4E19}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A9B16E16-4C8B-4B05-84A4-6D6A0F6D4E19}.Debug|x86.Build.0 = Debug|Any CPU
+		{A9B16E16-4C8B-4B05-84A4-6D6A0F6D4E19}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A9B16E16-4C8B-4B05-84A4-6D6A0F6D4E19}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A9B16E16-4C8B-4B05-84A4-6D6A0F6D4E19}.Release|x64.ActiveCfg = Release|Any CPU
+		{A9B16E16-4C8B-4B05-84A4-6D6A0F6D4E19}.Release|x64.Build.0 = Release|Any CPU
+		{A9B16E16-4C8B-4B05-84A4-6D6A0F6D4E19}.Release|x86.ActiveCfg = Release|Any CPU
+		{A9B16E16-4C8B-4B05-84A4-6D6A0F6D4E19}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
