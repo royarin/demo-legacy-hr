@@ -1,18 +1,16 @@
 using System;
-using System.Data;
 using System.IO;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-using LegacyHR.Web.DataAccess;
-using LegacyHR.Web.Models;
+using LegacyHR.WCF.DataContracts;
 using LegacyHR.Web.Services;
 
 namespace LegacyHR.Web.Employees
 {
     public partial class LeaveRequestPage : Page
     {
-        private readonly LeaveRepository _leaveRepository = new LeaveRepository();
+        private readonly WcfHrClientService _hrClient = new WcfHrClientService();
         private readonly DocumentService _documentService = new DocumentService();
         private readonly EmailService _emailService = new EmailService();
 
@@ -48,20 +46,40 @@ namespace LegacyHR.Web.Employees
                 }
             }
 
-            var request = new LeaveRequest
+            var request = new LeaveRequestDto
             {
                 EmployeeId = Session["UserId"] == null ? 1 : Convert.ToInt32(Session["UserId"]),
                 LeaveTypeId = Convert.ToInt32(ddlLeaveTypes.SelectedValue),
                 StartDate = Convert.ToDateTime(txtStartDate.Text),
                 EndDate = Convert.ToDateTime(txtEndDate.Text),
-                Days = (Convert.ToDateTime(txtEndDate.Text) - Convert.ToDateTime(txtStartDate.Text)).Days + 1,
                 Status = "Pending",
                 Reason = txtReason.Text,
                 CreatedAt = DateTime.Now,
                 AttachmentData = _documentService.SerializeAttachmentData(rawAttachment)
             };
 
-            _leaveRepository.CreateRequest(request);
+            try
+            {
+                _hrClient.CreateLeaveRequest(request);
+            }
+            catch (ArgumentException ex)
+            {
+                if (message != null)
+                {
+                    message.Text = ex.Message;
+                }
+
+                return;
+            }
+            catch (InvalidOperationException ex)
+            {
+                if (message != null)
+                {
+                    message.Text = ex.Message;
+                }
+
+                return;
+            }
 
             try
             {
@@ -74,7 +92,8 @@ namespace LegacyHR.Web.Employees
 
             if (message != null)
             {
-                message.Text = "Leave request submitted for " + request.Days + " day(s). Current user: " + (HttpContext.Current == null ? "unknown" : HttpContext.Current.User.Identity.Name);
+                var requestedDays = (request.EndDate.Date - request.StartDate.Date).Days + 1;
+                message.Text = "Leave request submitted for " + requestedDays + " day(s). Current user: " + (HttpContext.Current == null ? "unknown" : HttpContext.Current.User.Identity.Name);
             }
         }
 
@@ -86,8 +105,7 @@ namespace LegacyHR.Web.Employees
                 return;
             }
 
-            DataTable leaveTypes = _leaveRepository.GetLeaveTypes();
-            ddlLeaveTypes.DataSource = leaveTypes;
+            ddlLeaveTypes.DataSource = _hrClient.GetLeaveTypes();
             ddlLeaveTypes.DataTextField = "Name";
             ddlLeaveTypes.DataValueField = "Id";
             ddlLeaveTypes.DataBind();

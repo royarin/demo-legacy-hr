@@ -29,9 +29,9 @@
 
   <ItemGroup>
     <Compile Include="App_Code\**\*.cs" />
-    <Compile Include="*.asax.cs" />
-    <Compile Include="*.master.cs" />
-    <Compile Include="*.aspx.cs" />
+    <Compile Include="**\*.asax.cs" />
+    <Compile Include="**\*.master.cs" />
+    <Compile Include="**\*.aspx.cs" />
     <Compile Include="**\*.asmx.cs" />
   </ItemGroup>
 
@@ -48,5 +48,9 @@
   <ItemGroup>
     <EmbeddedResource Include="App_Code\Localization\Resources.resx" />
     <EmbeddedResource Include="App_Code\Localization\Resources.fr-FR.resx" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LegacyHR.WCF\LegacyHR.WCF.csproj" />
   </ItemGroup>
 </Project>

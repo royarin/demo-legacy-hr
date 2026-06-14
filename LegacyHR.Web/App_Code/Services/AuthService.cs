@@ -29,7 +29,7 @@ WHERE UserName = @UserName AND IsActive = 1";
                 return false;
             }
 
-            var incomingHash = ComputeHash(password);
+            var incomingHash = HashPassword(password);
             var storedHash = Convert.ToString(userRow["PasswordHash"]);
             return string.Equals(incomingHash, storedHash, StringComparison.OrdinalIgnoreCase);
         }
@@ -48,7 +48,7 @@ WHERE UserName = @UserName AND IsActive = 1";
             FormsAuthentication.SignOut();
         }
 
-        private static string ComputeHash(string value)
+        public static string HashPassword(string value)
         {
             using (var sha = SHA256.Create())
             {
@@ -61,6 +61,11 @@ WHERE UserName = @UserName AND IsActive = 1";
 
                 return builder.ToString();
             }
+        }
+
+        public static bool PasswordMatches(string password, string storedHash)
+        {
+            return string.Equals(HashPassword(password), storedHash, StringComparison.OrdinalIgnoreCase);
         }
     }
 }

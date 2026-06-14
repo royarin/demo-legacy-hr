@@ -6,13 +6,13 @@ using System.Resources;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-using LegacyHR.Web.DataAccess;
+using LegacyHR.Web.Services;
 
 namespace LegacyHR.Web
 {
     public partial class _Default : Page
     {
-        private readonly EmployeeRepository _employeeRepository = new EmployeeRepository();
+        private readonly WcfHrClientService _hrClient = new WcfHrClientService();
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -46,6 +46,8 @@ namespace LegacyHR.Web
             var welcome = FindControlRecursive(this, "lblWelcome") as Label;
             var counts = FindControlRecursive(this, "lblCounts") as Label;
             var grid = FindControlRecursive(this, "gridRecentEmployees") as GridView;
+            var roleName = Convert.ToString(Session["RoleName"]);
+            var deptId = Session["DeptId"] == null ? 0 : Convert.ToInt32(Session["DeptId"]);
             var userName = HttpContext.Current != null && HttpContext.Current.User != null && HttpContext.Current.User.Identity.IsAuthenticated
                 ? HttpContext.Current.User.Identity.Name
                 : Convert.ToString(Session["UserName"]);
@@ -57,18 +59,16 @@ namespace LegacyHR.Web
 
             if (counts != null)
             {
-                var deptId = Session["DeptId"] == null ? 0 : Convert.ToInt32(Session["DeptId"]);
-                var totalEmployees = deptId > 0
-                    ? Convert.ToInt32(DatabaseHelper.ExecuteScalar("SELECT COUNT(*) FROM Employees WHERE DepartmentId = " + deptId))
-                    : Convert.ToInt32(DatabaseHelper.ExecuteScalar("SELECT COUNT(*) FROM Employees"));
-                var pendingRequests = Convert.ToInt32(DatabaseHelper.ExecuteScalar("SELECT COUNT(*) FROM LeaveRequests WHERE Status = 'Pending'"));
+                var totalEmployees = _hrClient.GetTotalEmployees(deptId > 0 ? (int?)deptId : null);
+                var pendingRequests = _hrClient.GetPendingLeaveRequests();
                 counts.Text = string.Format("Employees in scope: {0} | Pending leave requests: {1}", totalEmployees, pendingRequests);
             }
 
             if (grid != null)
             {
-                DataTable table = _employeeRepository.GetAllEmployees();
-                grid.DataSource = table;
+                grid.DataSource = _hrClient.CanManageEmployees(roleName) || deptId <= 0
+                    ? _hrClient.GetAllEmployees()
+                    : _hrClient.GetEmployeesByDepartment(deptId);
                 grid.DataBind();
             }
         }

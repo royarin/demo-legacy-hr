@@ -11,6 +11,15 @@ namespace LegacyHR.WCF
         EmployeeDto GetEmployee(int employeeId);
 
         [OperationContract]
+        List<EmployeeDto> GetAllEmployees();
+
+        [OperationContract]
         List<EmployeeDto> GetEmployeesByDepartment(int departmentId);
+
+        [OperationContract]
+        int CreateEmployee(EmployeeDto employee);
+
+        [OperationContract]
+        int UpdateEmployee(EmployeeDto employee);
     }
 }

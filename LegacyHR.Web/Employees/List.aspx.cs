@@ -1,16 +1,16 @@
 using System;
-using System.Data;
+using System.Collections.Generic;
 using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-using LegacyHR.Web.DataAccess;
+using LegacyHR.WCF.DataContracts;
+using LegacyHR.Web.Services;
 
 namespace LegacyHR.Web.Employees
 {
     public partial class List : Page
     {
-        private readonly DepartmentRepository _departmentRepository = new DepartmentRepository();
-        private readonly EmployeeRepository _employeeRepository = new EmployeeRepository();
+        private readonly WcfHrClientService _hrClient = new WcfHrClientService();
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -41,7 +41,23 @@ namespace LegacyHR.Web.Employees
                 return;
             }
 
-            DataTable departments = _departmentRepository.GetAllDepartments();
+            var roleName = Convert.ToString(Session["RoleName"]);
+            var userDeptId = Session["DeptId"] == null ? 0 : Convert.ToInt32(Session["DeptId"]);
+            var departments = _hrClient.GetDepartments();
+            if (!_hrClient.CanManageEmployees(roleName) && userDeptId > 0)
+            {
+                var limited = new List<DepartmentDto>();
+                foreach (var department in departments)
+                {
+                    if (department.Id == userDeptId)
+                    {
+                        limited.Add(department);
+                        break;
+                    }
+                }
+
+                departments = limited;
+            }
             ViewState["DeptList"] = departments;
             ddl.DataSource = departments;
             ddl.DataTextField = "Name";
@@ -70,9 +86,24 @@ namespace LegacyHR.Web.Employees
                 return;
             }
 
-            DataTable employees = string.IsNullOrWhiteSpace(ddl == null ? string.Empty : ddl.SelectedValue)
-                ? _employeeRepository.GetAllEmployees()
-                : _employeeRepository.GetEmployeesByDepartment(Convert.ToInt32(ddl.SelectedValue));
+            var roleName = Convert.ToString(Session["RoleName"]);
+            var userDeptId = Session["DeptId"] == null ? 0 : Convert.ToInt32(Session["DeptId"]);
+            var selectedDeptId = ddl == null || string.IsNullOrWhiteSpace(ddl.SelectedValue) ? 0 : Convert.ToInt32(ddl.SelectedValue);
+            if (!_hrClient.CanManageEmployees(roleName))
+            {
+                if (userDeptId > 0 && !_hrClient.CanAccessDepartmentScope(roleName, userDeptId, selectedDeptId > 0 ? selectedDeptId : userDeptId))
+                {
+                    selectedDeptId = userDeptId;
+                }
+                else if (userDeptId > 0 && selectedDeptId == 0)
+                {
+                    selectedDeptId = userDeptId;
+                }
+            }
+
+            var employees = selectedDeptId <= 0
+                ? _hrClient.GetAllEmployees()
+                : _hrClient.GetEmployeesByDepartment(selectedDeptId);
 
             grid.DataSource = employees;
             grid.DataBind();

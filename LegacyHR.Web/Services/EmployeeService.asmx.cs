@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Web.Services;
-using LegacyHR.Web.DataAccess;
-using LegacyHR.Web.Models;
+using LegacyHR.WCF.DataContracts;
 
 namespace LegacyHR.Web.Services
 {
@@ -11,25 +10,42 @@ namespace LegacyHR.Web.Services
     [ToolboxItem(false)]
     public class EmployeeService : WebService
     {
-        private readonly EmployeeRepository _employeeRepository = new EmployeeRepository();
-        private readonly LeaveRepository _leaveRepository = new LeaveRepository();
+        private readonly WcfHrClientService _hrClient = new WcfHrClientService();
 
         [WebMethod]
-        public Employee GetEmployee(int id)
+        public EmployeeDto GetEmployee(int id)
         {
-            return _employeeRepository.GetEmployeeById(id);
+            return _hrClient.GetEmployee(id);
         }
 
         [WebMethod]
-        public List<Employee> GetEmployeesByDepartment(int departmentId)
+        public List<EmployeeDto> GetAllEmployees()
         {
-            return _employeeRepository.GetEmployeeListByDepartment(departmentId);
+            return _hrClient.GetAllEmployees();
+        }
+
+        [WebMethod]
+        public List<EmployeeDto> GetEmployeesByDepartment(int departmentId)
+        {
+            return _hrClient.GetEmployeesByDepartment(departmentId);
+        }
+
+        [WebMethod]
+        public int CreateEmployee(EmployeeDto employee)
+        {
+            return _hrClient.CreateEmployee(employee);
+        }
+
+        [WebMethod]
+        public int UpdateEmployee(EmployeeDto employee)
+        {
+            return _hrClient.UpdateEmployee(employee);
         }
 
         [WebMethod]
         public int GetLeaveBalance(int employeeId, int leaveTypeId)
         {
-            return _leaveRepository.GetLeaveBalance(employeeId, leaveTypeId);
+            return _hrClient.GetLeaveBalance(employeeId, leaveTypeId);
         }
     }
 }

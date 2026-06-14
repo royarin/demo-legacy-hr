@@ -1,19 +1,29 @@
 using System;
-using System.Data.SqlClient;
-using System.Text;
 using System.Threading;
 using System.Web.UI;
 using System.Web.UI.WebControls;
-using LegacyHR.Web.DataAccess;
+using LegacyHR.Web.Services;
 
 namespace LegacyHR.Web.Admin
 {
     public partial class Reports : Page
     {
+        private readonly WcfHrClientService _hrClient = new WcfHrClientService();
+
         protected void btnGenerateReport_Click(object sender, EventArgs e)
         {
             var statusLabel = FindControlRecursive(this, "lblReportStatus") as Label;
             var reportLiteral = FindControlRecursive(this, "litReport") as Literal;
+            var roleName = Convert.ToString(Session["RoleName"]);
+            if (!_hrClient.CanViewReports(roleName))
+            {
+                if (statusLabel != null)
+                {
+                    statusLabel.Text = "Access denied.";
+                }
+
+                return;
+            }
             string reportOutput = string.Empty;
             Exception reportError = null;
 
@@ -63,24 +73,7 @@ namespace LegacyHR.Web.Admin
         private string GenerateReport()
         {
             Thread.Sleep(1500);
-            var builder = new StringBuilder();
-            using (var connection = new SqlConnection(DatabaseHelper.ConnectionString))
-            using (var command = connection.CreateCommand())
-            {
-                connection.Open();
-                command.CommandText = "SELECT d.Name, COUNT(e.Id) AS EmployeeCount FROM Departments d LEFT JOIN Employees e ON e.DepartmentId = d.Id GROUP BY d.Name ORDER BY d.Name";
-                using (var reader = command.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        builder.AppendLine(reader.GetString(0) + ": " + reader.GetInt32(1) + " employees");
-                    }
-                }
-            }
-
-            var pendingSql = "SELECT COUNT(*) FROM LeaveRequests WHERE Status = 'Pending'";
-            builder.AppendLine("Pending Requests: " + Convert.ToString(DatabaseHelper.ExecuteScalar(pendingSql)));
-            return builder.ToString();
+            return _hrClient.GenerateSummaryReport();
         }
 
         private static Control FindControlRecursive(Control root, string id)

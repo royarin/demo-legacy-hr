@@ -1,5 +1,4 @@
 using System;
-using System.Data;
 using System.Web.Security;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -9,7 +8,7 @@ namespace LegacyHR.Web
 {
     public partial class Login : Page
     {
-        private readonly AuthService _authService = new AuthService();
+        private readonly WcfHrClientService _hrClient = new WcfHrClientService();
 
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -31,11 +30,15 @@ namespace LegacyHR.Web
                 return;
             }
 
-            DataRow userRow;
-            if (_authService.ValidateUser(txtUser.Text, txtPassword.Text, out userRow))
+            var authResult = _hrClient.Authenticate(txtUser.Text, txtPassword.Text);
+            if (authResult.IsAuthenticated)
             {
                 FormsAuthentication.SetAuthCookie(txtUser.Text, false);
-                _authService.InitializeSession(Session, userRow);
+                Session["UserId"] = authResult.UserId;
+                Session["UserName"] = authResult.DisplayName;
+                Session["DeptId"] = authResult.DepartmentId.HasValue ? (object)authResult.DepartmentId.Value : null;
+                Session["RoleName"] = authResult.RoleName;
+                Session["Culture"] = string.IsNullOrWhiteSpace(authResult.Culture) ? "en-US" : authResult.Culture;
                 Response.Redirect("~/Default.aspx", false);
                 Context.ApplicationInstance.CompleteRequest();
                 return;
@@ -43,7 +46,7 @@ namespace LegacyHR.Web
 
             if (message != null)
             {
-                message.Text = "Invalid username or password.";
+                message.Text = string.IsNullOrWhiteSpace(authResult.ErrorMessage) ? "Invalid username or password." : authResult.ErrorMessage;
             }
         }
 

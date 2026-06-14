@@ -4,6 +4,8 @@
     <div class="field"><span class="label">First Name</span><asp:TextBox ID="txtFirstName" runat="server" /></div>
     <div class="field"><span class="label">Last Name</span><asp:TextBox ID="txtLastName" runat="server" /></div>
     <div class="field"><span class="label">Email</span><asp:TextBox ID="txtEmail" runat="server" /></div>
+    <div class="field"><span class="label">Phone</span><asp:TextBox ID="txtPhone" runat="server" /></div>
+    <div class="field"><span class="label">Department</span><asp:DropDownList ID="ddlDepartment" runat="server" /></div>
     <div class="field"><span class="label">Position</span><asp:TextBox ID="txtPosition" runat="server" /></div>
     <div class="field"><span class="label">Salary</span><asp:TextBox ID="txtSalary" runat="server" /></div>
     <div class="field"><span class="label">Active</span><asp:CheckBox ID="chkIsActive" runat="server" /></div>
