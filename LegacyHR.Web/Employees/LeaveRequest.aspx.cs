@@ -39,8 +39,12 @@ namespace LegacyHR.Web.Employees
             }
 
             byte[] rawAttachment = new byte[0];
+            string attachmentFileName = string.Empty;
+            string attachmentContentType = string.Empty;
             if (attachment != null && attachment.HasFile)
             {
+                attachmentFileName = attachment.FileName;
+                attachmentContentType = attachment.PostedFile == null ? string.Empty : attachment.PostedFile.ContentType;
                 using (var memoryStream = new MemoryStream())
                 {
                     attachment.FileContent.CopyTo(memoryStream);
@@ -62,6 +66,16 @@ namespace LegacyHR.Web.Employees
             };
 
             _leaveRepository.CreateRequest(request);
+            if (rawAttachment.Length > 0)
+            {
+                var uploadedBy = Convert.ToString(Session["UserName"]);
+                if (string.IsNullOrWhiteSpace(uploadedBy) && HttpContext.Current != null && HttpContext.Current.User != null && HttpContext.Current.User.Identity != null)
+                {
+                    uploadedBy = HttpContext.Current.User.Identity.Name;
+                }
+
+                _documentService.SaveEmployeeDocument(request.EmployeeId, attachmentFileName, attachmentContentType, rawAttachment, uploadedBy);
+            }
 
             try
             {
