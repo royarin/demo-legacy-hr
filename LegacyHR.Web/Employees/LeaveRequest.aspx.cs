@@ -62,39 +62,7 @@ namespace LegacyHR.Web.Employees
                 AttachmentData = _documentService.SerializeAttachmentData(rawAttachment)
             };
 
-            try
-            {
-                _hrClient.CreateLeaveRequest(request);
-            }
-            catch (ArgumentException ex)
-            {
-                if (message != null)
-                {
-                    message.Text = ex.Message;
-                }
-
-                return;
-            }
-            catch (InvalidOperationException ex)
-            {
-                if (message != null)
-                {
-                    message.Text = ex.Message;
-                }
-
-                return;
-            }
-
-            if (rawAttachment.Length > 0)
-            {
-                var uploadedBy = Convert.ToString(Session["UserName"]);
-                if (string.IsNullOrWhiteSpace(uploadedBy) && HttpContext.Current != null && HttpContext.Current.User != null && HttpContext.Current.User.Identity != null)
-                {
-                    uploadedBy = HttpContext.Current.User.Identity.Name;
-                }
-
-                _documentService.SaveEmployeeDocument(request.EmployeeId, attachmentFileName, attachmentContentType, rawAttachment, uploadedBy);
-            }
+            _leaveRepository.CreateRequest(request);
 
             try
             {
